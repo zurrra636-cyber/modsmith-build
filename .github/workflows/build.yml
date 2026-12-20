@@ -20,14 +20,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake
-          rm -rf include src/plthook_elf.c
+          rm -rf include
           mkdir -p include
           git clone --depth 1 --branch v1.90.4 https://github.com/ocornut/imgui.git /tmp/imgui
           cp /tmp/imgui/*.cpp /tmp/imgui/*.h include/
           cp /tmp/imgui/backends/imgui_impl_opengl3.* include/
           curl -L https://raw.githubusercontent.com/nothings/stb/master/stb_image.h -o include/stb_image.h
-          curl -L https://raw.githubusercontent.com/kubo/plthook/master/plthook.h -o include/plthook.h
-          curl -L https://raw.githubusercontent.com/kubo/plthook/master/plthook_elf.c -o src/plthook_elf.c
 
       - name: Build arm64
         run: |
