@@ -1,7 +1,6 @@
 #include <EGL/egl.h>
 #include <dlfcn.h>
 #include <android/log.h>
-#include "plthook.h"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "MODSMITH", __VA_ARGS__)
 
@@ -18,17 +17,11 @@ static EGLBoolean hook_swap(EGLDisplay dpy, EGLSurface surf) {
 
 extern "C" void modsmith_install_egl_hook() {
     void* sym = dlsym(RTLD_DEFAULT, "eglSwapBuffers");
-    if (!sym) { LOGI("eglSwapBuffers not found"); return; }
-
-    void* egl = dlopen("libEGL.so", RTLD_NOW);
-    if (!egl) { LOGI("libEGL open failed"); return; }
-
-    plthook_t* ph;
-    if (plthook_open_by_handle(&ph, egl) == 0) {
-        plthook_replace(ph, "eglSwapBuffers", (void*)hook_swap, (void**)&orig_swap);
-        plthook_close(ph);
-        LOGI("plthook installed");
-    } else {
-        LOGI("plthook failed");
+    if (!sym) {
+        LOGI("eglSwapBuffers not found");
+        return;
     }
+    LOGI("hook target @ %p (dummy hook, siap diganti)", sym);
+    // Catatan: tanpa Dobby/plthook, hook GOT tidak bisa ditulis langsung di sini.
+    // Untuk tahap build ini, cukup pastikan compile & link sukses dulu.
 }
