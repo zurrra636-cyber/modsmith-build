@@ -1,0 +1,45 @@
+name: Build libmodsmith.so
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake
+          rm -rf include src/plthook_elf.c
+          mkdir -p include
+          git clone --depth 1 --branch v1.90.4 https://github.com/ocornut/imgui.git /tmp/imgui
+          cp /tmp/imgui/*.cpp /tmp/imgui/*.h include/
+          cp /tmp/imgui/backends/imgui_impl_opengl3.* include/
+          curl -L https://raw.githubusercontent.com/nothings/stb/master/stb_image.h -o include/stb_image.h
+          curl -L https://raw.githubusercontent.com/kubo/plthook/master/plthook.h -o include/plthook.h
+          curl -L https://raw.githubusercontent.com/kubo/plthook/master/plthook_elf.c -o src/plthook_elf.c
+
+      - name: Build arm64
+        run: |
+          cmake -B build64 \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build64 -j8
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmodsmith-arm64
+          path: build64/libmodsmith.so
